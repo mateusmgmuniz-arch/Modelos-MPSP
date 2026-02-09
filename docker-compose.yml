@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      - DB_PATH=/data/data.sqlite
+      - JWT_SECRET=change-me
+      - JWT_REFRESH_SECRET=change-me-too
+      - CORS_ORIGIN=http://localhost:5173
+    volumes:
+      - backend_data:/data
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_URL=http://localhost:4000
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=modelos
+      - POSTGRES_PASSWORD=modelos
+      - POSTGRES_DB=modelos
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  backend_data:
+  postgres_data:
